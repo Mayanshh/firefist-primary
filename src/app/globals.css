@@ -1,26 +1,150 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+1. Design Tokens (Semantic Surface, Ink & Motion Primitives)
+   ========================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --surface: #FAF9F6;
+  --surface-elevated: #FFFFFF;
+  --ink: #111111;
+  --ink-muted: #525252;
+  --border: #E5E5E5;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --curve-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --curve-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 220ms;
+  --duration-base: 520ms;
+  --duration-slow: 900ms;
+
+  --container-px: clamp(1rem, 3.5vw, 3.5rem);
+  --section-py: clamp(4rem, 9vw, 8.5rem);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --surface: #09090B;
+    --surface-elevated: #141417;
+    --ink: #F4F4F5;
+    --ink-muted: #A1A1AA;
+    --border: #27272A;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ==========================================================================
+2. Tailwind v4 Theme Bridge
+   ========================================================================== */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-display: var(--font-display), var(--font-geist-sans), sans-serif;
+  --font-editorial: var(--font-editorial), var(--font-geist-sans), sans-serif;
+
+  --ease-editorial: var(--curve-editorial);
+  --ease-snappy: var(--curve-snappy);
+}
+
+/* ==========================================================================
+3. Base Layer (Reset Overrides, Fluid Root & Selection)
+   ========================================================================== */
+@layer base {
+  html {
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: clamp(15px, calc(14px + 0.15vw), 18px);
+  }
+
+  body {
+    background-color: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: var(--ink);
+    color: var(--surface);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+}
+
+/* ==========================================================================
+4. Reusable Layout & Motion Utilities
+   ========================================================================== */
+@layer utilities {
+  .layout-container {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: var(--container-px);
+  }
+
+  .section-band {
+    padding-block: var(--section-py);
+  }
+
+  .will-animate {
+    will-change: transform, opacity;
+  }
+
+  .gpu-layer {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+}
+
+/* ==========================================================================
+5. Lenis Smooth Scroll Integration
+   ========================================================================== */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+/* ==========================================================================
+6. Accessibility & Reduced Motion Guardrail
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
